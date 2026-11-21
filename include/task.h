@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include <asm/context.h>
 #include <list.h>
+#include <spinlock.h>
 
 #define TASK_RUNNING        0
 #define TASK_INTERRUPTIBLE  1 // sleeping
@@ -23,6 +24,12 @@ struct task_struct {
   uint32_t pid;
   uint32_t state;
   
+  struct task_struct* parent;
+  struct list_head children;
+  struct list_head sibling;
+
+  int exit_code;
+
   void* kernel_stack;
   struct mm_struct* mm;
   struct task_context ctx;
@@ -30,18 +37,23 @@ struct task_struct {
   struct file* fd[OPEN_FILE_TABLE_COUNT];
 
   struct list_head run_node;
+
+  spinlock_t lock;
 };
 
-// struct task_struct* task_create(void* entry_point, struct mm_struct* mm);
-// struct task_struct* task_create_enqueue(void* entry_point, struct mm_struct* mm);
 
 struct task_struct* kthread_create(void (*fn)(void*), void* arg);
 int kthread_run(void (*fn)(void*), void* arg);
 
 void init_task_init(void* arg);
 
-void task_set_state(struct task_struct* task, int state);
+void task_set_state(struct task_struct* t, int state);
 
+struct file;
 int task_insert_fd(struct task_struct* t, struct file* f);
+struct file* task_get_file(struct task_struct* t, int fd);
+struct file* task_current_get_file(int fd);
+
+struct task_struct* task_birth(struct task_struct* parent);
 
 #endif

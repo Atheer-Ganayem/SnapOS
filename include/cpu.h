@@ -3,9 +3,8 @@
 
 struct cpu_local_data {
   void* kernel_stack;
-  void* user_rsp;
+  void* user_stack_scratch;
   struct task_struct* current;
-  uint64_t stack_size;
 };
 
 extern struct cpu_local_data cpu0_data;

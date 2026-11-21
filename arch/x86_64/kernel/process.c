@@ -78,6 +78,26 @@ void arch_init_context(struct task_struct* t, void* entry_point) {
   t->ctx.rsp = switch_addr;
 };
 
+void arch_copy_context(struct task_struct* child, struct task_struct* parent) {
+  uint64_t child_stack_top = (uint64_t)((uint8_t*)child->kernel_stack + TASK_KERNEL_STACK_SIZE);
+  uint64_t parent_stack_top = (uint64_t)((uint8_t*)parent->kernel_stack + TASK_KERNEL_STACK_SIZE);
+  struct interrupt_frame* parent_regs = (struct interrupt_frame*)(parent_stack_top - sizeof(struct interrupt_frame));
+  struct interrupt_frame* child_regs = (struct interrupt_frame*)(child_stack_top - sizeof(struct interrupt_frame));
+
+  memcpy(child_regs, parent_regs, sizeof(struct interrupt_frame));
+  child_regs->rax = 0;
+
+  uint64_t switch_addr = child_stack_top - sizeof(struct interrupt_frame) - sizeof(struct switch_frame);
+  struct switch_frame* sframe = (struct switch_frame*)switch_addr;
+  
+  memset(sframe, 0, sizeof(struct switch_frame));
+  
+  sframe->rip = (uint64_t)ret_from_fork;
+  sframe->rflags = 0x202;
+
+  child->ctx.rsp = switch_addr;
+}
+
 extern void __arch_switch_to(uint64_t* prev_rsp, uint64_t* next_rsp);
 extern void tss_set_rsp0(void* addr);
 

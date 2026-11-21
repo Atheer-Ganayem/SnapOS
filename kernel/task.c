@@ -24,6 +24,9 @@ struct task_struct* task_alloc() {
   t->mm = NULL;
 
   INIT_LIST_HEAD(&t->run_node);
+  INIT_LIST_HEAD(&t->children);
+  INIT_LIST_HEAD(&t->sibling);
+  spin_lock_init(&t->lock);
 
   return t;
 }
@@ -50,17 +53,70 @@ int kthread_run(void (*fn)(void*), void* arg) {
   return 0;
 }
 
-void task_set_state(struct task_struct* task, int state) {
-  task->state = state;
+static inline void __task_set_state(struct task_struct* t, int state) {
+  t->state = state;
+}
+
+void task_set_state(struct task_struct* t, int state) {
+  unsigned long flags;
+  spin_lock_irqsave(t->lock, flags);
+  __task_set_state(t, state);
+  spin_unlock_irqrestore(&t->lock, flags);
 }
 
 int task_insert_fd(struct task_struct* t, struct file* f) {
+  int ret = -1;
+
+  unsigned long flags;
+  spin_lock_irqsave(t->lock, flags);
+  
   for (int i = 0; i < OPEN_FILE_TABLE_COUNT; i++) {
     if (!t->fd[i]) {
       t->fd[i] = f;
-      return i;
+      ret = i;
+      break;
     }
   }
 
-  return -1;
+  spin_unlock_irqrestore(&t->lock, flags);
+  return ret;
+}
+
+struct file* task_get_file(struct task_struct* t, int fd) {
+  unsigned long flags;
+  spin_lock_irqsave(t->lock, flags);
+  
+  struct file* f = t->fd[fd];
+
+  spin_unlock_irqrestore(&t->lock, flags);
+
+  return f;
+}
+
+inline struct file* task_current_get_file(int fd) {
+  return task_get_file(sched_current(), fd);
+}
+
+// I think the name is funny.
+struct task_struct* task_birth(struct task_struct* parent) {
+  struct task_struct* child = task_alloc();
+  if (IS_ERR(child))
+    return child;
+
+  struct mm_struct* child_mm = mm_clone(parent->mm);
+  if (IS_ERR(child_mm)) {
+    // TODO: free the child task.
+    return (struct task_struct*)child_mm;
+  }
+
+  child->parent = parent;
+  child->mm = child_mm;
+  list_add_tail(&child->sibling, &parent->children);
+
+  // TODO: make it thread safe.
+  for (int i = 0; i < OPEN_FILE_TABLE_COUNT; i++) {
+    child->fd[i] = parent->fd[i];
+  }
+
+  return child;
 }

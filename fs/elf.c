@@ -49,7 +49,7 @@ static int load_program_header(struct task_struct* t, struct file* f, struct elf
     memset((void*)(phdr->vaddr + phdr->file_size), 0x00, phdr->mem_size - phdr->file_size);
   }
 
-  mm_add_alloc(t->mm, (void*)PAGE_ALIGN_DOWN(phdr->vaddr), page_count);
+  mm_add_alloc(t->mm, (void*)PAGE_ALIGN_DOWN(phdr->vaddr), page_count, prot);
 
   return 0;
 }

@@ -64,8 +64,13 @@ syscall_entry:
   swapgs
   mov gs:[8], rsp 
   mov rsp, gs:[0]
-  add rsp, gs:[24]
 
+  push qword 0x1B ; ss
+  push qword gs:[8]
+  push r11 ; rflags
+  push qword 0x23 ; cs
+  push rcx ; rip
+  push qword 0  ; fake error code
 
   push rax
   push rbx
@@ -87,6 +92,7 @@ syscall_entry:
   ; but C excpets the 4th arguemnt to be rcx. so we move r10 to rcx
   mov rcx, r10
 
+  sti
   lea r12, [rel syscall_table]
   call [r12 + rax * 8]
 
@@ -106,9 +112,12 @@ syscall_entry:
   pop rbx
   add rsp, 8 ; skip rax, its our return value
 
+  ; add rsp, 6*8
+
   cli
 
-  mov rsp, gs:[8]
+  ; mov rsp, gs:[8]
+  mov rsp, [rsp + 32]
   swapgs
 
   o64 sysret

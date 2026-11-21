@@ -40,4 +40,6 @@ void arch_update_init_task_context(struct task_struct* t, void* entry_point);
 void arch_switch_to(struct task_struct* prev, struct task_struct* next);
 void arch_activate_mm(struct mm_struct* mm);
 
+void arch_copy_context(struct task_struct* child, struct task_struct* parent);
+
 #endif

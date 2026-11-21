@@ -46,6 +46,7 @@ struct phys_iovec {
 struct mm_allocation {
   void* addr;
   uint64_t page_count;
+  pgprot_t pgprot;
   struct mm_allocation* next;
 };
 
@@ -86,8 +87,9 @@ void free_page(void* vaddr);
 void free_pages(void* vaddr, size_t count);
 
 struct mm_struct* mm_create();
-int mm_add_alloc(struct mm_struct* mm, void* addr, uint64_t page_count);
+int mm_add_alloc(struct mm_struct* mm, void* addr, uint64_t page_count, pgprot_t pgprot);
 int mm_alloc_main_stack(struct mm_struct* mm);
 void mm_put(struct mm_struct* mm);
+struct mm_struct* mm_clone(struct mm_struct* mm);
 
 #endif

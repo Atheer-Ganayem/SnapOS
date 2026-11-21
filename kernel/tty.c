@@ -232,25 +232,25 @@ ssize_t tty_read(struct file* file, void* buf, size_t count, size_t* offset) {
   return (ssize_t)total;
 }
 
-// static int tty_set_fg(struct tty_struct* tty, uint32_t new_fg_pid) {
-//   int res = 0;
+int tty_set_fg(struct tty_struct* tty, uint32_t new_fg_pid) {
+  int res = 0;
 
-//   unsigned long flags;
-//   spin_lock_irqsave(&tty->lock, flags);
+  unsigned long flags;
+  spin_lock_irqsave(&tty->lock, flags);
 
-//   if (sched_current()->pid != tty->leader_pid) {
-//     res = -ENOTTY;
-//     goto exit;
-//   }
+  if (sched_current()->pid != tty->leader_pid) {
+    res = -ENOTTY;
+    goto exit;
+  }
 
-//   tty->fg_pid = new_fg_pid;
+  tty->fg_pid = new_fg_pid;
 
-//   wake_up(&tty->fg_wait);
+  __wakeup(&tty->fg_wait, 0, 1, &new_fg_pid);
 
-// exit:
-//   spin_unlock_irqrestore(&tty->lock, flags);
-//   return res;
-// }
+exit:
+  spin_unlock_irqrestore(&tty->lock, flags);
+  return res;
+}
 
 static ssize_t __tty_write(struct tty_struct* tty, const void* buf, size_t count, size_t* offset) {
   (void)offset;

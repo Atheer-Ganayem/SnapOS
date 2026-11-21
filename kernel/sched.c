@@ -8,8 +8,6 @@
 #include <list.h>
 #include <asm/irq.h>
 
-#include <drivers/vga.h>
-
 static struct task_struct* idle_task = NULL; 
 
 static struct list_head run_queue = LIST_HEAD_INIT(run_queue);
@@ -73,7 +71,7 @@ void __schedule(bool preempt) {
   if (next != current) {
     current_task = next;
     cpu0_data.current = next;
-    cpu0_data.kernel_stack = next->kernel_stack;
+    cpu0_data.kernel_stack = (next->kernel_stack + TASK_KERNEL_STACK_SIZE);
   
     arch_switch_to(current, next);
   }
@@ -91,7 +89,7 @@ int wake_up_task(struct task_struct* t) {
   bool ret = false;
 
   if (t->state != TASK_RUNNING) {
-    t->state = TASK_RUNNING;
+    task_set_state(t, TASK_RUNNING);
     __sched_enqueue(t);
     ret = true;
   }

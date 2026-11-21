@@ -1,22 +1,26 @@
 #include <unistd.h>
-#include <unistd.h>
+#include <fcntl.h>
+
+ssize_t __print(char* msg, size_t n) {
+  return write(STDOUT_FILENO, msg, n);
+}
+
+#define print_literal(x) __print(x, sizeof(x)-1)
 
 void print_err() {
   static char err_msg[] = "error\n";
-  write(STDOUT_FILENO, err_msg, sizeof(err_msg));
+  write(STDOUT_FILENO, err_msg, sizeof(err_msg) - 1);
 }
 
 int echo_loop() {
   char buf[128];
-  char prefix[] = "snapos> ";
   char res[] = "input: ";
 
   while (1) {
-    if (write(STDIN_FILENO, prefix, sizeof(prefix) - 1) <= 0)
+    if (print_literal("snapos> ") <= 0)
       break;
     
     long ret = read(STDIN_FILENO, buf, 128 - 10);
-    //  sys_read(0, buf, 128 - 10);
     if (ret < 0) {
       break;
     }
@@ -38,7 +42,6 @@ int main() {
     return 1;
   }
 
-
   char buf[512];
   ssize_t ret = read(fd, buf, sizeof(buf));
   if (ret < 0) {
@@ -46,11 +49,31 @@ int main() {
     return 1;
   }
 
-
   if (write(STDOUT_FILENO, buf, ret) <= 0) {
     print_err();
     return 1;
   }
+
+  if (write(STDOUT_FILENO, "\n", 1) <= 0) {
+    print_err();
+    return 1;
+  }
+
+  ret = fork();
+  if (ret == 0) {
+    char msg[] = "ret is 0\n";
+    write(STDOUT_FILENO, msg, sizeof(msg) - 1);
+  } else if (ret < 0) {
+    char msg[] = "ret is negative\n";
+    write(STDOUT_FILENO, msg, sizeof(msg) - 1);
+  } else {
+    char msg[] = "ret is positive\n";
+    write(STDOUT_FILENO, msg, sizeof(msg) - 1);
+  }
+
+  echo_loop();
+
+  print_literal("echo loop finished\n");
 
   return 0;
 }

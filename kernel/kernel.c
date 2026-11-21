@@ -22,7 +22,7 @@ void panic(char* s) {
 
 extern struct dentry* vfs_root;
 
-struct cpu_local_data cpu0_data = {.stack_size = TASK_KERNEL_STACK_SIZE};
+struct cpu_local_data cpu0_data = {};
 
 extern int ps2_kyb_init();
 
@@ -103,6 +103,8 @@ void kmain() {
     - TODO: TTY change fg function and wakeup (also the wakeup function should wakeup based on an id).
     - TODO: locks in sched.c
     - TODO: lower/higher addresses should be arch specific. Also ACCESS_OK.
+    - TODO: schedule disable/enable irq without save/restore. Also do something like linux's schedule_tail().
+    - TODO: cpu_local_data should be arch dependent
   */
 
   while (1) {

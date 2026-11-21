@@ -3,6 +3,7 @@
 #include <fs/ext2.h>
 #include <block.h>
 #include <uaccess.h>
+#include <sched.h>
 
 struct dentry* vfs_root = NULL;
 
@@ -240,14 +241,11 @@ ssize_t vfs_seek(struct file* f, ssize_t offset ,int whence) {
   return new_pos;
 }
 
-#include <sched.h>
 long sys_read(unsigned int fd, char* buf, size_t count) {
   if (fd >= OPEN_FILE_TABLE_COUNT)
   return -EBADF;
   
-  
-  struct task_struct* cur = sched_current();
-  struct file* f = cur->fd[fd];
+  struct file* f = task_current_get_file(fd);
   if (!f)
     return -EBADF;
 
@@ -264,8 +262,7 @@ long sys_write(unsigned int fd, const char* buf, size_t count) {
   if (fd >= OPEN_FILE_TABLE_COUNT)
   return -EBADF;
   
-  struct task_struct* cur = sched_current();
-  struct file* f = cur->fd[fd];
+  struct file* f = task_current_get_file(fd);
   if (!f)
     return -EBADF;
 

@@ -3,11 +3,14 @@
 
 #include <task.h>
 
+extern struct task_struct* init_task;
+
 void create_idle_task();
 
 struct task_struct* sched_current();
 struct task_struct* sched_next();
 void sched_enqueue(struct task_struct* t);
+void sched_dequeue(struct task_struct* t);
 
 void schedule();
 

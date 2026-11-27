@@ -61,8 +61,8 @@ int main() {
 
   ret = fork();
   if (ret == 0) {
-    char msg[] = "ret is 0\n";
-    write(STDOUT_FILENO, msg, sizeof(msg) - 1);
+    // char msg[] = "ret is 0\n";
+    // write(STDOUT_FILENO, msg, sizeof(msg) - 1);
   } else if (ret < 0) {
     char msg[] = "ret is negative\n";
     write(STDOUT_FILENO, msg, sizeof(msg) - 1);
@@ -71,9 +71,11 @@ int main() {
     write(STDOUT_FILENO, msg, sizeof(msg) - 1);
   }
 
-  echo_loop();
+  // echo_loop();
 
-  print_literal("echo loop finished\n");
+  // print_literal("echo loop finished\n");
+
+  // print_literal("last line in main.\n");
 
   return 0;
 }

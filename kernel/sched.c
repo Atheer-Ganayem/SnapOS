@@ -9,6 +9,7 @@
 #include <asm/irq.h>
 
 static struct task_struct* idle_task = NULL; 
+struct task_struct* init_task = NULL;
 
 static struct list_head run_queue = LIST_HEAD_INIT(run_queue);
 static struct task_struct* current_task = NULL;
@@ -39,6 +40,12 @@ void sched_enqueue(struct task_struct* t) {
 
 void __sched_dequeue(struct task_struct* t) {
   list_del(&t->run_node);
+}
+
+void sched_dequeue(struct task_struct* t) {
+  signed long flags = local_irq_save();
+  __sched_dequeue(t);
+  local_irq_restore(flags);
 }
 
 struct task_struct* sched_current() {
@@ -102,6 +109,7 @@ void set_current_state(int state) {
   task_set_state(sched_current(), state);
 }
 
+#include <drivers/vga.h>
 void timer_irq_handler(unsigned irq, void* dev) {
   (void)irq; (void)dev;
 
@@ -111,8 +119,8 @@ void timer_irq_handler(unsigned irq, void* dev) {
     panic("\ncur != sched_current()\n");
   }
 
-  // int color = VGA_COLOR_GREEN;
-  // vga_putchar_color('0' + cur->pid, color);
+  int color = VGA_COLOR_GREEN;
+  vga_putchar_color('0' + cur->pid, color);
 
   __schedule(true);
 }

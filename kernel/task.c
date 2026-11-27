@@ -53,7 +53,7 @@ int kthread_run(void (*fn)(void*), void* arg) {
   return 0;
 }
 
-static inline void __task_set_state(struct task_struct* t, int state) {
+inline void __task_set_state(struct task_struct* t, int state) {
   t->state = state;
 }
 

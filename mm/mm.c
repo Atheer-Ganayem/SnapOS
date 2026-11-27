@@ -55,6 +55,7 @@ static void mm_insert_alloc(struct mm_struct* mm, struct mm_allocation* alloc) {
       alloc->next = cur;
       return;
     }
+    prev = cur;
     cur = cur->next;
   }
 
@@ -89,18 +90,26 @@ int mm_alloc_main_stack(struct mm_struct* mm) {
   return 0;
 }
 
+#include <drivers/vga.h>
 void mm_put(struct mm_struct* mm) {
   mm->ref_count--;
 
   if (mm->ref_count == 0) {
     struct mm_allocation* cur = mm->allocs_head;
-
-    while (cur) {
-      free_pages(cur->addr, cur->page_count);
-      struct mm_allocation* next = cur->next;
-      kfree(cur);
-      cur = next;
-    }
+    
+    // TODO: this was wrong, i was freeing without tracking physical address.
+    // while (cur) {
+    //   vga_print("loop\n");
+    //   vga_putchar('0'+ cur->page_count);
+    //   vga_print("0\n");
+    //   free_pages(cur->addr, cur->page_count);
+    //   vga_print("1\n");
+    //   struct mm_allocation* next = cur->next;
+    //   vga_print("2\n");
+    //   kfree(cur);
+    //   vga_print("3\n");
+    //   cur = next;
+    // }
   }
 }
 

@@ -9,7 +9,7 @@ long sys_open(const char* pathname, int flags, int mode);
 
 long sys_fork();
 
-long sys_exit(int error_code);
+long sys_exit(int exit_code);
 
 
 #endif

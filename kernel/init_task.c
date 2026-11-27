@@ -10,6 +10,8 @@ void init_task_init(void* arg) {
   if (unlikely(!t))
     panic("init_task_init: no current task.\n");
 
+  init_task = t;
+
   t->mm = mm_create();
   if (IS_ERR(t->mm))
     panic("init_task_init: err mm_create.\n");

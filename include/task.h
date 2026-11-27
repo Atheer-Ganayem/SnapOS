@@ -8,6 +8,8 @@
 
 #define TASK_RUNNING        0
 #define TASK_INTERRUPTIBLE  1 // sleeping
+#define TASK_INTERRUPTIBLE  1 // sleeping
+#define EXIT_ZOMNBIE        0x20
 
 #define TASK_KERNEL_STACK_PAGE_COUNT 4
 #define TASK_KERNEL_STACK_SIZE (TASK_KERNEL_STACK_PAGE_COUNT * PAGE_SIZE)
@@ -47,6 +49,7 @@ int kthread_run(void (*fn)(void*), void* arg);
 
 void init_task_init(void* arg);
 
+void __task_set_state(struct task_struct* t, int state);
 void task_set_state(struct task_struct* t, int state);
 
 struct file;

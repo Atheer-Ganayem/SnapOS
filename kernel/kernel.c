@@ -105,6 +105,13 @@ void kmain() {
     - TODO: lower/higher addresses should be arch specific. Also ACCESS_OK.
     - TODO: schedule disable/enable irq without save/restore. Also do something like linux's schedule_tail().
     - TODO: cpu_local_data should be arch dependent
+    - TOOD: mm_allocation is not the best. just do struct page and vma. also im not freeing on mm_put.
+    - TODO: barriers (some are implemented incorrectly, and some not implemented at all). Also cpu_relax.
+    - TOOD: Change interrupt frame struct name to better name like linux (pt_regs i think).
+    - TODO: Change arch_update_init_task_context to arch_setup_user_regs (which takes rap,
+      also changes interrupt frame registers including the registers that sysret use because
+      this gonna be generic for init task and execv).
+    - TODO: 
   */
 
   while (1) {

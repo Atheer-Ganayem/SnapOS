@@ -70,7 +70,7 @@ int main() {
   } else {
     char msg[] = "ret is positive\n";
     write(STDOUT_FILENO, msg, sizeof(msg) - 1);
-    uint32_t pid = wait(NULL);
+    pid_t pid = wait(NULL);
     char msg2[] = "X child is dead\n";
     msg2[0] = '0' + (uint8_t)pid;
     write(STDOUT_FILENO, msg2, sizeof(msg2) - 1);

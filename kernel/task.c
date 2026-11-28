@@ -4,8 +4,8 @@
 #include <mm.h>
 
 
-static uint32_t get_next_pid() {
-  static uint32_t counter = 1;
+static pid_t get_next_pid() {
+  static pid_t counter = 1;
   return counter++;
 }
 

@@ -6,6 +6,7 @@ global copy_to_user
 global copy_from_user
 global strlen_user
 global strnlen_user
+global strncpy_from_user
 
 
 ; unsigned long copy_to_user(void* dest, const void* src, unsigned long n);
@@ -91,6 +92,33 @@ strnlen_user:
   xor rax, rax
   ret
 
+
+; long strncpy_from_user(char* dst, const char* src, long count);
+; rdi, rsi, rdx
+strncpy_from_user:
+  xor rax, rax
+  
+  test rdx, rdx
+  je .done
+
+.faulting_instr:
+  mov cl, byte[rsi + rax]
+  mov byte[rdi + rax], cl
+  test cl, cl
+  jz .done
+  
+  inc rax ; rax
+  dec rdx ; count
+  jnz .faulting_instr
+
+.done:
+  ret
+
+.fix_up:
+  mov rax, -14 ; efault
+  ret
+
+
 section .ex_table
   align 8
   dq copy_to_user.faulting_instr
@@ -105,4 +133,6 @@ section .ex_table
   dq strnlen_user.faulting_instr
   dq strnlen_user.fix_up
 
+  dq strncpy_from_user.faulting_instr
+  dq strncpy_from_user.fix_up
 

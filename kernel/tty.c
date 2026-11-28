@@ -15,8 +15,8 @@ struct tty_struct {
   char buffer[TTY_BUF_SIZE];
   size_t head, tail, canon_lines;
   spinlock_t lock;
-  uint32_t fg_pid;
-  uint32_t leader_pid;
+  pid_t fg_pid;
+  pid_t leader_pid;
 
   struct wait_queue_head read_wait; // used for foreground tasks waiting to read.
   struct wait_queue_head fg_wait; // used for background tasks waiting to be foreground.
@@ -232,7 +232,7 @@ ssize_t tty_read(struct file* file, void* buf, size_t count, size_t* offset) {
   return (ssize_t)total;
 }
 
-int tty_set_fg(struct tty_struct* tty, uint32_t new_fg_pid) {
+int tty_set_fg(struct tty_struct* tty, pid_t new_fg_pid) {
   int res = 0;
 
   unsigned long flags;

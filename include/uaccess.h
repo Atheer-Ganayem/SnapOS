@@ -12,4 +12,6 @@ unsigned long copy_from_user(void* dest, const void* src, unsigned long n);
 long strlen_user(const char* str);
 long strnlen_user(const char* str, long count);
 
+long strncpy_from_user(char* dst, const char* src, long count);
+
 #endif

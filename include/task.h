@@ -6,6 +6,7 @@
 #include <list.h>
 #include <spinlock.h>
 #include <wait.h>
+#include <types.h>
 
 #define TASK_RUNNING        0
 #define TASK_INTERRUPTIBLE  1 // sleeping
@@ -24,7 +25,7 @@
 
 struct file;
 struct task_struct {
-  uint32_t pid;
+  pid_t pid;
   uint32_t state;
   
   struct task_struct* parent;

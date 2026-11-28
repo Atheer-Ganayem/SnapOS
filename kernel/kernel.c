@@ -111,7 +111,7 @@ void kmain() {
     - TODO: Change arch_update_init_task_context to arch_setup_user_regs (which takes rap,
       also changes interrupt frame registers including the registers that sysret use because
       this gonna be generic for init task and execv).
-    - TODO: 
+    - TODO: i need to add cwd to task_struct. also open and execve should handle relative paths.
   */
 
   while (1) {

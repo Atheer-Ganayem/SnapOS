@@ -5,6 +5,7 @@
 #include <asm/context.h>
 #include <list.h>
 #include <spinlock.h>
+#include <wait.h>
 
 #define TASK_RUNNING        0
 #define TASK_INTERRUPTIBLE  1 // sleeping
@@ -31,6 +32,8 @@ struct task_struct {
   struct list_head sibling;
 
   int exit_code;
+
+  struct wait_queue_head child_zombie_wait;
 
   void* kernel_stack;
   struct mm_struct* mm;

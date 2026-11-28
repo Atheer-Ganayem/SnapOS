@@ -3,7 +3,6 @@
 
 #include <list.h>
 #include <spinlock.h>
-#include <sched.h>
 
 // This is inspired by the implementation of linux.
 // So some fields my not be used yet, they are just there to match Linux's API.

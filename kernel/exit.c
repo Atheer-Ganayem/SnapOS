@@ -30,6 +30,9 @@ long sys_exit(int exit_code) {
   
   local_irq_disable();
   task_set_state(t, EXIT_ZOMNBIE);
+  
+  wake_up(&t->parent->child_zombie_wait);
+
   schedule();
 
   vga_print("THIS SHOUDN'T PRINT\n");

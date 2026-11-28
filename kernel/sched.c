@@ -119,8 +119,8 @@ void timer_irq_handler(unsigned irq, void* dev) {
     panic("\ncur != sched_current()\n");
   }
 
-  int color = VGA_COLOR_GREEN;
-  vga_putchar_color('0' + cur->pid, color);
+  // int color = VGA_COLOR_GREEN;
+  // vga_putchar_color('0' + cur->pid, color);
 
   __schedule(true);
 }

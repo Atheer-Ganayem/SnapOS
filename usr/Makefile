@@ -5,7 +5,7 @@ ASM = nasm
 CFLAGS = -ffreestanding -O1 -Wall -Wextra -Ilibc/include -I../include/uapi -mno-red-zone -mno-sse -mno-sse2 -mno-mmx -mgeneral-regs-only
 ASMFLAGS = -f elf64
 
-LIBC_C_SRC := $(wildcard libc/src/*.c libc/src/*/*.c)
+LIBC_C_SRC := $(wildcard libc/src/*.c libc/src/*/*.c libc/src/*/*/*.c)
 LIBC_ASM_SRC := $(wildcard libc/src/*.asm libc/src/*/*.asm)
 
 LIBC_C_OBJS := $(patsubst libc/src/%.c, build/libc/%.o, $(LIBC_C_SRC))

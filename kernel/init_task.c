@@ -25,7 +25,8 @@ void init_task_init(void* arg) {
   if (IS_ERR(entry_point))
     panic("init_task_init: elf load failed.\n");
 
-  arch_update_init_task_context(t, entry_point);
+  // TODO: "- 8" is bad.
+  arch_setup_user_regs(t, entry_point, (void*)(TASK_USER_STACK_TOP_ADDR - 8));
 
   t->fd[0] = tty0_file;
   t->fd[1] = tty0_file;

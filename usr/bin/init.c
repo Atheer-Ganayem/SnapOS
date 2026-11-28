@@ -1,5 +1,6 @@
 #include <unistd.h>
 #include <fcntl.h>
+#include <sys/wait.h>
 
 ssize_t __print(char* msg, size_t n) {
   return write(STDOUT_FILENO, msg, n);
@@ -69,10 +70,13 @@ int main() {
   } else {
     char msg[] = "ret is positive\n";
     write(STDOUT_FILENO, msg, sizeof(msg) - 1);
+    uint32_t pid = wait(NULL);
+    char msg2[] = "X child is dead\n";
+    msg2[0] = '0' + (uint8_t)pid;
+    write(STDOUT_FILENO, msg2, sizeof(msg2) - 1);
+    echo_loop();
   }
-
-  // echo_loop();
-
+  
   // print_literal("echo loop finished\n");
 
   // print_literal("last line in main.\n");

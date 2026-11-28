@@ -26,6 +26,7 @@ struct task_struct* task_alloc() {
   INIT_LIST_HEAD(&t->run_node);
   INIT_LIST_HEAD(&t->children);
   INIT_LIST_HEAD(&t->sibling);
+  init_waitqueue_head(&t->child_zombie_wait);
   spin_lock_init(&t->lock);
 
   return t;

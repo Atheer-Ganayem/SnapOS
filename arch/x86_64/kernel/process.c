@@ -132,3 +132,20 @@ void arch_update_init_task_context(struct task_struct* t, void* entry_point) {
 void arch_activate_mm(struct mm_struct* mm) {
   switch_cr3((uint64_t)VIRT_TO_PHYS(mm->pgd));
 }
+
+void arch_setup_user_regs(struct task_struct* t, void* entry_point, void* user_sp) {
+  uint64_t stack_top = (uint64_t)((uint8_t*)t->kernel_stack + TASK_KERNEL_STACK_SIZE);
+
+  struct interrupt_frame* iframe = (struct interrupt_frame*)(stack_top - sizeof(struct interrupt_frame));
+  memset(iframe, 0x00, sizeof(struct interrupt_frame));
+  
+  iframe->rip = (uint64_t)entry_point;
+  iframe->rcx = (uint64_t)entry_point; // for syscall
+  iframe->rflags = 0x202;
+  iframe->r11 = 0x202; // for syscall
+
+  iframe->cs = 0x20 + 3; 
+  iframe->ss = 0x18 + 3;
+
+  iframe->rsp = (uint64_t)(user_sp);
+}

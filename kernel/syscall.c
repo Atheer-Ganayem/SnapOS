@@ -13,5 +13,6 @@ void* syscall_table[256] = {
   [2] = sys_open,
   [3] = sys_fork,
   [4] = sys_exit,
-  [5 ... 255] = sys_not_implemented,
+  [5] = sys_wait4,
+  [6 ... 255] = sys_not_implemented,
 };
